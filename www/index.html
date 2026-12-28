@@ -1,1 +1,584 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مؤتمن | Mo'taman</title>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-soft: #e0f2fe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbeafe;
+      --danger: #dc2626;
+      --success: #059669;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+
+    /* Splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(160deg, #ffffff 0%, #e0f2fe 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pulse-logo {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.22);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Layout */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; }
+    .brand-title { font-weight: 800; font-size: 1.05rem; color: var(--primary-dark); }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .container { max-width: 920px; margin: 0 auto; padding: 16px 16px 92px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-success { background: #d1fae5; color: var(--success); }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+    }
+    .nav button { background: transparent; color: var(--muted); padding: 8px 10px; font-size: 0.78rem; }
+    .nav button.active { background: var(--primary-soft); color: var(--primary-dark); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+    .chat-box { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 14px; background: var(--primary-soft); max-width: 85%; }
+    .msg.mine { align-self: flex-end; background: var(--primary); color: #fff; }
+    .footer-note { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icon.jpeg" alt="Mo'taman" class="pulse-logo" onerror="this.style.display='none'" />
+    <div style="font-size:1.6rem;font-weight:900;color:var(--primary-dark)" id="splashTitle">مؤتمن</div>
+    <div style="color:var(--muted);font-size:0.9rem">Developed by Ashraf Salah</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.jpeg" alt="Logo" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title" id="appName">مؤتمن</div>
+        <div class="brand-sub" id="userBadge">غير مسجل</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn-soft" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="btn-danger hidden" id="logoutBtn" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth -->
+    <section id="authView" class="card">
+      <img src="tager.jpeg" alt="Merchant" class="banner-img" onerror="this.style.display='none'" />
+      <h2 id="authTitle" style="margin-top:0">تسجيل الدخول / إنشاء حساب</h2>
+      <div class="grid-2">
+        <div>
+          <label id="lblName">الاسم / اسم النشاط</label>
+          <input id="authName" placeholder="مثال: أشرف صلاح" />
+        </div>
+        <div>
+          <label id="lblPhone">رقم الهاتف أو البريد</label>
+          <input id="authPhone" placeholder="01xxxxxxxxx" />
+        </div>
+        <div>
+          <label id="lblRole">نوع الحساب</label>
+          <select id="authRole">
+            <option value="merchant">تاجر / Merchant</option>
+            <option value="owner">المالك / Owner</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn-primary" id="authSubmit" onclick="loginOrRegister()">دخول / تسجيل</button>
+      </div>
+    </section>
+
+    <!-- App -->
+    <section id="appView" class="hidden">
+      <!-- Dashboard & Calculator -->
+      <div id="tab-home">
+        <div class="grid-2">
+          <div class="card">
+            <div class="pill" id="lblTxCount">العمليات</div>
+            <h2 id="statTxCount" style="margin:8px 0 0">0</h2>
+          </div>
+          <div class="card">
+            <div class="pill" id="lblProfitSum">إجمالي الأرباح</div>
+            <h2 id="statProfitSum" style="margin:8px 0 0">0.00</h2>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0" id="calcTitle">حاسبة الأرباح المتدرجة وتسجيل معاملة</h3>
+          <div class="grid-2">
+            <div>
+              <label id="lblMerchant">التاجر</label>
+              <select id="txMerchant"></select>
+            </div>
+            <div>
+              <label id="lblAmount">قيمة المعاملة</label>
+              <input id="txAmount" type="number" step="0.01" placeholder="0.00" oninput="previewProfit()" />
+            </div>
+            <div>
+              <label id="lblNotes">ملاحظات</label>
+              <input id="txNotes" placeholder="وصف مختصر" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <span class="pill" id="profitPreview">النسبة: 0% | الربح: 0.00</span>
+            <button class="btn-primary" onclick="addTransaction()" id="btnAddTx">حفظ المعاملة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0" id="txListTitle">سجل المعاملات</h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thMerchant">التاجر</th>
+                  <th id="thAmount">القيمة</th>
+                  <th id="thRate">النسبة</th>
+                  <th id="thProfit">الربح</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Merchants & Inventory -->
+      <div id="tab-inventory" class="hidden">
+        <div class="card">
+          <img src="market.jpeg" alt="Market" class="banner-img" onerror="this.style.display='none'" />
+          <h3 style="margin-top:0" id="invTitle">إدارة التجار والمخزون</h3>
+          <div class="grid-2">
+            <div>
+              <label id="lblNewMerchant">اسم التاجر</label>
+              <input id="mName" placeholder="اسم التاجر" />
+            </div>
+            <div>
+              <label id="lblItem">الصنف / المنتج</label>
+              <input id="mItem" placeholder="اسم الصنف" />
+            </div>
+            <div>
+              <label id="lblQty">الكمية</label>
+              <input id="mQty" type="number" value="0" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn-primary" onclick="addMerchantItem()" id="btnAddInv">إضافة</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>التاجر</th>
+                <th>الصنف</th>
+                <th>الكمية</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Directories -->
+      <div id="tab-dir" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0" id="dirTitle">أدلة الخدمات</h3>
+          <div class="grid-2">
+            <div class="card" style="margin:0">
+              <h4 style="margin-top:0">البنوك / Banks</h4>
+              <p style="color:var(--muted);font-size:0.88rem">أضف أرقام الفروع والخدمات البنكية المعتمدة محلياً.</p>
+            </div>
+            <div class="card" style="margin:0">
+              <h4 style="margin-top:0">الأسواق / Markets</h4>
+              <p style="color:var(--muted);font-size:0.88rem">دليل أسواق الجملة والتجزئة المرتبطة بالتجار.</p>
+            </div>
+            <div class="card" style="margin:0">
+              <h4 style="margin-top:0">النقل / Transport</h4>
+              <p style="color:var(--muted);font-size:0.88rem">تنسيق الشحن والتوصيل بين المخازن والعملاء.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div id="tab-chat" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0" id="chatTitle">المحادثات</h3>
+          <div class="chat-box" id="chatBox"></div>
+          <div class="row">
+            <input id="chatInput" placeholder="اكتب رسالتك..." style="flex:1" />
+            <button class="btn-primary" onclick="sendChat()" id="btnSend">إرسال</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Owner Panel -->
+      <div id="tab-owner" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0" id="ownerTitle">لوحة تحكم المالك</h3>
+          <div id="ownerMerchantsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">Developed by Ashraf Salah — Mo'taman</div>
+  </main>
+
+  <nav class="nav hidden" id="bottomNav">
+    <button class="active" data-tab="home" onclick="switchTab('home', this)" id="navHome">الرئيسية</button>
+    <button data-tab="inventory" onclick="switchTab('inventory', this)" id="navInv">المخزون</button>
+    <button data-tab="dir" onclick="switchTab('dir', this)" id="navDir">الأدلة</button>
+    <button data-tab="chat" onclick="switchTab('chat', this)" id="navChat">الشات</button>
+    <button data-tab="owner" onclick="switchTab('owner', this)" id="navOwner" class="hidden">المالك</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "motaman_state_v1";
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        lang: "ar",
+        user: null,
+        merchants: [], // { id, name, item, qty, blocked }
+        transactions: [], // { id, merchantName, amount, rate, profit, notes }
+        messages: [] // { id, sender, text, time }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function calcTierRate(amount) {
+      const v = Number(amount) || 0;
+      if (v <= 0) return 0;
+      if (v < 1000) return 0.05;
+      if (v < 5000) return 0.035;
+      if (v < 20000) return 0.025;
+      return 0.015;
+    }
+
+    function previewProfit() {
+      const amount = Number(document.getElementById("txAmount").value) || 0;
+      const rate = calcTierRate(amount);
+      const profit = amount * rate;
+      document.getElementById("profitPreview").textContent =
+        state.lang === "ar"
+          ? `النسبة: ${(rate * 100).toFixed(1)}% | الربح: ${profit.toFixed(2)}`
+          : `Rate: ${(rate * 100).toFixed(1)}% | Profit: ${profit.toFixed(2)}`;
+    }
+
+    function loginOrRegister() {
+      const name = document.getElementById("authName").value.trim();
+      const phone = document.getElementById("authPhone").value.trim();
+      const role = document.getElementById("authRole").value;
+      if (!name || !phone) {
+        alert(state.lang === "ar" ? "أدخل الاسم ورقم الهاتف" : "Enter name and phone");
+        return;
+      }
+      state.user = { name, phone, role };
+      saveState();
+      render();
+    }
+
+    function logout() {
+      state.user = null;
+      saveState();
+      render();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      saveState();
+      render();
+    }
+
+    function switchTab(tab, btn) {
+      ["home", "inventory", "dir", "chat", "owner"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function addMerchantItem() {
+      const name = document.getElementById("mName").value.trim();
+      const item = document.getElementById("mItem").value.trim();
+      const qty = Number(document.getElementById("mQty").value) || 0;
+      if (!name || !item) return;
+      state.merchants.push({ id: Date.now(), name, item, qty, blocked: false });
+      document.getElementById("mName").value = "";
+      document.getElementById("mItem").value = "";
+      document.getElementById("mQty").value = "0";
+      saveState();
+      render();
+    }
+
+    function toggleBlock(id) {
+      const m = state.merchants.find(x => x.id === id);
+      if (m) {
+        m.blocked = !m.blocked;
+        saveState();
+        render();
+      }
+    }
+
+    function addTransaction() {
+      const merchantName = document.getElementById("txMerchant").value;
+      const amount = Number(document.getElementById("txAmount").value) || 0;
+      const notes = document.getElementById("txNotes").value.trim();
+      if (amount <= 0) return;
+
+      const m = state.merchants.find(x => x.name === merchantName);
+      if (m && m.blocked) {
+        alert(state.lang === "ar" ? "هذا التاجر محظور" : "This merchant is blocked");
+        return;
+      }
+
+      const rate = calcTierRate(amount);
+      const profit = amount * rate;
+      state.transactions.unshift({
+        id: Date.now(),
+        merchantName: merchantName || (state.lang === "ar" ? "عام" : "General"),
+        amount,
+        rate,
+        profit,
+        notes
+      });
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNotes").value = "";
+      previewProfit();
+      saveState();
+      render();
+    }
+
+    function sendChat() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || !state.user) return;
+      state.messages.push({
+        id: Date.now(),
+        sender: state.user.name,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      input.value = "";
+      saveState();
+      render();
+    }
+
+    function render() {
+      const isAr = state.lang === "ar";
+      document.documentElement.lang = isAr ? "ar" : "en";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+
+      document.getElementById("appName").textContent = isAr ? "مؤتمن" : "Mo'taman";
+      document.getElementById("splashTitle").textContent = isAr ? "مؤتمن" : "Mo'taman";
+      document.getElementById("langBtn").textContent = isAr ? "EN" : "AR";
+
+      const loggedIn = !!state.user;
+      document.getElementById("authView").classList.toggle("hidden", loggedIn);
+      document.getElementById("appView").classList.toggle("hidden", !loggedIn);
+      document.getElementById("bottomNav").classList.toggle("hidden", !loggedIn);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !loggedIn);
+
+      if (!loggedIn) {
+        document.getElementById("userBadge").textContent = isAr ? "غير مسجل" : "Guest";
+        return;
+      }
+
+      document.getElementById("userBadge").textContent = `${state.user.name} (${state.user.role})`;
+      const isOwner = state.user.role === "owner";
+      document.getElementById("navOwner").classList.toggle("hidden", !isOwner);
+
+      // Stats
+      const totalProfit = state.transactions.reduce((acc, t) => acc + t.profit, 0);
+      document.getElementById("statTxCount").textContent = state.transactions.length;
+      document.getElementById("statProfitSum").textContent = totalProfit.toFixed(2);
+
+      // Merchant select
+      const sel = document.getElementById("txMerchant");
+      const uniqueNames = [...new Set(state.merchants.map(m => m.name))];
+      sel.innerHTML = uniqueNames.length
+        ? uniqueNames.map(n => `<option value="${n}">${n}</option>`).join("")
+        : `<option value="${isAr ? "عام" : "General"}">${isAr ? "عام" : "General"}</option>`;
+
+      // Transactions table
+      document.getElementById("txTableBody").innerHTML = state.transactions.map(t => `
+        <tr>
+          <td>${t.merchantName}</td>
+          <td>${t.amount.toFixed(2)}</td>
+          <td>${(t.rate * 100).toFixed(1)}%</td>
+          <td>${t.profit.toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      // Inventory table
+      document.getElementById("invTableBody").innerHTML = state.merchants.map(m => `
+        <tr>
+          <td>${m.name}</td>
+          <td>${m.item}</td>
+          <td>${m.qty}</td>
+          <td>${m.blocked ? (isAr ? "محظور" : "Blocked") : (isAr ? "نشط" : "Active")}</td>
+        </tr>
+      `).join("");
+
+      // Owner panel
+      document.getElementById("ownerMerchantsList").innerHTML = state.merchants.length
+        ? state.merchants.map(m => `
+            <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0">
+              <span>${m.name} — ${m.item}</span>
+              <button class="${m.blocked ? "btn-success" : "btn-danger"}" onclick="toggleBlock(${m.id})">
+                ${m.blocked ? (isAr ? "فك الحظر" : "Unblock") : (isAr ? "حظر" : "Block")}
+              </button>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted)">${isAr ? "لا يوجد تجار مسجلون بعد." : "No merchants registered yet."}</p>`;
+
+      // Chat
+      document.getElementById("chatBox").innerHTML = state.messages.map(msg => `
+        <div class="msg ${msg.sender === state.user.name ? "mine" : ""}">
+          <div style="font-size:0.72rem;opacity:0.85">${msg.sender} • ${msg.time}</div>
+          <div>${msg.text}</div>
+        </div>
+      `).join("");
+    }
+
+    setTimeout(() => {
+      document.getElementById("splash").classList.add("hidden");
+    }, 1100);
+
+    render();
+  </script>
+</body>
+</html>
